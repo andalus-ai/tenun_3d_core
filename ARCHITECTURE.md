@@ -86,7 +86,7 @@ tenun_3d_core/
 │   └── material_system.dart   # PBR, Phong, Unlit, Heatmap, etc.
 │
 ├── scene/               # Core scene graph
-│   ├── scene_graph.dart       # Vec3, Material3D, MeshData, Node3D, Scene3D
+│   ├── vec_3d.dart       # Vec3, Material3D, MeshData, Node3D, Scene3D
 │   └── mesh_builder.dart      # Procedural mesh generators
 │
 ├── glb_writer.dart      # glTF/GLB export

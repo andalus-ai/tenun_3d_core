@@ -180,7 +180,7 @@ lib/
 ├── optimizer/           # (Future) Scene optimization
 ├── renderer/            # (Future) Render orchestration
 ├── scene/               # Core scene graph
-│   ├── scene_graph.dart
+│   ├── vec_3d.dart
 │   └── mesh_builder.dart
 └── utils/               # Utilities
     └── color_scale.dart
