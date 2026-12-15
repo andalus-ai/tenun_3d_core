@@ -23,3 +23,6 @@ export 'material/index.dart';
 export 'interaction/index.dart';
 
 export "layout/index.dart";
+
+// Animation lifecycle
+export 'lifecycle/chart_3d_visibility_binding.dart';
