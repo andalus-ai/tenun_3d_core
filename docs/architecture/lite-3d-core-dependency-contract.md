@@ -1,55 +1,52 @@
-# `lite_3d_core` dependency contract
+# lite_3d_core dependency contract
 
 ## Status
 
-**Blocked pending source ownership and availability.** This document records the dependency boundary that must be resolved before a clean checkout of the Tenun 3D workspace can be considered reproducible.
+**Canonical source identified; workspace dependency remains path-based.**
 
-The package manifest currently declares `lite_3d_core` as a local path dependency:
+The authoritative engine package is https://github.com/andalus-ai/lite_3d_core. Its main branch contains the standalone Flutter package and public entrypoint at lib/lite_3d_core.dart.
 
-```yaml
-lite_3d_core:
-  path: ../lite_3d_core
-```
+Both tenun_3d_core and tenun_3d currently declare the sibling dependency:
 
-The lockfile also records it as a path dependency at version `0.1.0`. The package is therefore expected to exist as a sibling directory when resolving `tenun_3d_core`.
+    lite_3d_core:
+      path: ../lite_3d_core
 
-## Evidence and scope
+This is a coordinated multi-repository workspace contract. A clean checkout must include all sibling repositories at the documented relative paths. Do not silently replace this with an unpinned Git branch or hosted dependency until a release/versioning decision is made.
 
-- `lib/compiler/chart_compiler.dart` imports `package:lite_3d_core/lite_3d_core.dart`.
-- The compiler uses engine-level scene, entity, geometry, material, and vector primitives supplied by that package.
-- The source repository for this package has not yet been identified in the accessible `andalus-ai` repositories.
-- This is not proof that the package does not exist elsewhere. It may be private, local, unpublished, or hosted under a different repository name.
+## Ownership boundary
 
-Do not infer package ownership or recreate the engine from its call sites.
+- lite_3d_core owns generic 3D engine primitives: scene graph, vectors, meshes, materials, camera/light models, ECS, geometry utilities, animation primitives, and backend abstractions.
+- tenun_3d_core owns chart-specific compilation, chart layouts, chart data binding, chart interactions, chart materials, and lifecycle integration.
+- tenun_3d owns chart widgets and Flutter viewer integration.
 
-## Required resolution
+Keep each engine primitive authoritative in lite_3d_core. Do not duplicate scene/ECS/geometry/material types in the Tenun packages. Chart-specific behavior must not leak down into the generic engine package.
 
-Before changing the dependency, establish all of the following:
+## Integration evidence
 
-1. **Canonical source** — identify the authoritative repository or workspace package containing the implementation.
-2. **Ownership** — decide whether `lite_3d_core` remains a separate foundational package or is intentionally consolidated into another package.
-3. **API contract** — inventory every imported public symbol and confirm its owning package. Keep scene/ECS/geometry primitives in one authoritative layer; do not create duplicate types across `tenun_3d_core` and the engine package.
-4. **Versioning** — choose a reproducible dependency strategy: a hosted version, a pinned Git dependency, or a documented monorepo path. Avoid an unpinned moving branch for release builds.
-5. **Workspace setup** — document the exact checkout layout and bootstrap commands for contributors and CI.
+- tenun_3d_core/lib/compiler/chart_compiler.dart imports package:lite_3d_core/lite_3d_core.dart.
+- The chart compiler uses Scene3D, Entity, Bounds, Material3D, MeshBuilder, GeometryCache, Vec3, and ECS components from the engine package.
+- lite_3d_core exposes its public API through lib/lite_3d_core.dart.
+- Presence of source files or exports does not by itself establish that every advertised backend, renderer, or advanced feature is implemented or production-ready.
 
-## Prohibited shortcuts
+## Dependency and release policy
 
-- Do not delete the path dependency merely to make `pub get` proceed.
-- Do not substitute an unrelated package with a similar name.
-- Do not copy partial engine classes into `tenun_3d_core` without an explicit ownership/consolidation decision and migration plan.
-- Do not claim a clean checkout, analyzer, test, or platform build is verified until it has actually run with the canonical dependency present.
+1. Keep the sibling path dependency for the current coordinated workspace unless a separate release milestone explicitly changes it.
+2. Document the required checkout layout and bootstrap commands in workspace/example documentation.
+3. Before publishing or switching to a Git dependency, define package versioning, compatibility constraints, release tags, and a reproducible pinning policy.
+4. Avoid an unpinned moving branch for release builds.
+5. Keep the direct lite_3d_core dependency in tenun_3d only if that package imports its public API directly; otherwise rely on tenun_3d_core to reduce unnecessary direct coupling.
 
-## CI and release gate
+## Required validation
 
-Once the canonical source is available, add a workspace preflight that fails with an actionable message when the dependency is missing, then run:
+For every engine or integration change, record exact repository SHAs and SDK versions, then run:
 
-1. dependency resolution from a clean checkout;
-2. formatting and static analysis for `lite_3d_core`, `tenun_3d_core`, and `tenun_3d`;
-3. package unit/widget tests;
-4. the documented Android, iOS, Web, and macOS smoke matrix (with Windows explicitly unsupported unless upstream support changes).
+1. dependency resolution from the documented clean sibling checkout;
+2. formatting and static analysis for lite_3d_core, tenun_3d_core, and tenun_3d;
+3. package unit/widget tests, including engine primitive and chart compiler integration tests;
+4. Android, iOS, Web, and macOS smoke checks according to the platform support matrix.
 
-Record exact commit SHAs, SDK versions, platform, command, and result. Keep missing-source/preflight failures distinct from code/test failures.
+Keep dependency/workspace failures distinct from analyzer, test, and platform failures. Do not report a check as passing unless it has actually run and its result is recorded.
 
-## Next action
+## Follow-up audit
 
-Provide the canonical `lite_3d_core` source location or confirm that it must be established as a new package. After that decision, implement the dependency resolution and CI gate as a separate code-bearing milestone.
+The source repository is now known. The next code-bearing milestone is an engine API and quality audit of lite_3d_core, followed by targeted fixes and integration tests. Prioritize correctness, deterministic scene construction, geometry/cache behavior, API completeness, and clear separation between implemented and placeholder backends. Do not expand the engine feature surface until these foundations are verified.
